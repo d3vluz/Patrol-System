@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simulador</title>
+  <meta name="description" content="Simulador de patrulhamento urbano sobre grafo direcionado com geração procedural de ruas, despacho por Dijkstra e fila de atendimento.">
+  <link rel="icon" href="src/assets/favicon/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="src/assets/favicon/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="src/assets/favicon/favicon-16x16.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="src/css/estilos.css">
+</head>
+<body>
+  <div class="aplicacao">
+    <header class="cabecalho">
+      <div class="marca">
+        <div class="marca-simbolo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="5.5" cy="17.5" r="2.25"></circle>
+            <circle cx="18.5" cy="6.5" r="2.25"></circle>
+            <circle cx="17.5" cy="17.5" r="2"></circle>
+            <path d="M7.4 16.1 L16.6 7.9"></path>
+            <path d="M7.8 17.5 L15.5 17.5" opacity="0.45"></path>
+            <path d="M18.3 8.8 L17.7 15.5" opacity="0.45"></path>
+          </svg>
+        </div>
+        <div class="marca-texto">
+          <h1>Simulador de Patrulhamento</h1>
+        </div>
+      </div>
+
+      <div class="barra-transporte" role="toolbar" aria-label="Controles da simulação">
+        <button type="button" class="botao-transporte primario" id="botaoPausar" aria-label="Pausar simulação">
+          <svg class="icone-pausa" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <rect x="3.5" y="2.5" width="3" height="11" rx="0.8"></rect>
+            <rect x="9.5" y="2.5" width="3" height="11" rx="0.8"></rect>
+          </svg>
+          <svg class="icone-retomar" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <path d="M4.2 2.6a.7.7 0 0 1 1.05-.6l8.2 5.4a.7.7 0 0 1 0 1.2l-8.2 5.4a.7.7 0 0 1-1.05-.6V2.6z"></path>
+          </svg>
+          <span class="texto-botao">Pausar</span>
+        </button>
+
+        <div class="seletor-segmentado" id="seletorVelocidade" role="group" aria-label="Velocidade da simulação">
+          <button type="button" class="opcao-segmentada" data-velocidade="0.5" aria-pressed="false">0.5×</button>
+          <button type="button" class="opcao-segmentada ativa" data-velocidade="1" aria-pressed="true">1×</button>
+          <button type="button" class="opcao-segmentada" data-velocidade="2" aria-pressed="false">2×</button>
+          <button type="button" class="opcao-segmentada" data-velocidade="4" aria-pressed="false">4×</button>
+        </div>
+
+        <button type="button" class="botao-transporte" id="botaoOcorrenciaAleatoria">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M8 3.2v9.6M3.2 8h9.6"></path>
+          </svg>
+          <span>Ocorrência</span>
+        </button>
+
+        <div class="divisor-cabecalho" aria-hidden="true"></div>
+
+        <div class="relogio-simulacao" id="relogioSimulacao" title="Tempo decorrido da simulação (sincronizado com pausa e velocidade)">00:00:00</div>
+      </div>
+
+      <div class="acoes-cabecalho">
+        <button type="button" id="botaoAlternarPainelLateral" class="botao-icone ativo" title="Ocultar ou mostrar painel lateral" aria-label="Ocultar ou mostrar painel lateral" aria-expanded="true">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2.5" y="3.5" width="15" height="13" rx="2"></rect>
+            <line x1="12.5" y1="3.5" x2="12.5" y2="16.5"></line>
+          </svg>
+        </button>
+        <button type="button" id="botaoAbrirAjuda" class="botao-icone" title="Sobre o sistema" aria-label="Sobre o sistema">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="10" cy="10" r="7.5"></circle>
+            <path d="M7.9 7.8a2.2 2.2 0 0 1 4.2.7c0 1.4-2.1 1.7-2.1 3"></path>
+            <circle cx="10" cy="14.2" r="0.6" fill="currentColor" stroke="none"></circle>
+          </svg>
+        </button>
+        <a id="linkGithub" class="botao-icone" href="https://github.com/d3vluz/Patrol-System" target="_blank" rel="noopener noreferrer" title="Ver repositório no GitHub" aria-label="Ver repositório no GitHub">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="7 6.5 3.5 10 7 13.5"></polyline>
+            <polyline points="13 6.5 16.5 10 13 13.5"></polyline>
+            <line x1="11.2" y1="4.8" x2="8.8" y2="15.2"></line>
+          </svg>
+        </a>
+      </div>
+    </header>
+
+    <main class="conteudo-principal">
+      <section class="area-mapa" aria-label="Mapa viário e telemetria">
+        <div class="barra-metricas" aria-label="Métricas da simulação em tempo real">
+          <div class="item-metrica">
+            <span class="rotulo-metrica">Ativas</span>
+            <strong class="valor-metrica" id="indicadorAtivas">0</strong>
+          </div>
+          <div class="item-metrica">
+            <span class="rotulo-metrica">Na fila</span>
+            <strong class="valor-metrica" id="indicadorNaFila">0</strong>
+          </div>
+          <div class="item-metrica">
+            <span class="rotulo-metrica">Concluídas</span>
+            <strong class="valor-metrica" id="indicadorConcluidas">0</strong>
+          </div>
+          <div class="item-metrica">
+            <span class="rotulo-metrica">Tempo médio</span>
+            <strong class="valor-metrica" id="indicadorTempoMedioResposta">-</strong>
+          </div>
+          <div class="item-metrica">
+            <span class="rotulo-metrica">Distância média</span>
+            <strong class="valor-metrica" id="indicadorDistanciaMedia">-</strong>
+          </div>
+          <div class="item-metrica">
+            <span class="rotulo-metrica">Ocupação</span>
+            <strong class="valor-metrica" id="indicadorOcupacaoFrota">0/5</strong>
+          </div>
+        </div>
+
+        <div class="palco-mapa">
+          <svg id="mapaSvg" viewBox="0 0 720 720" role="img" aria-label="Malha viária interativa de patrulhamento">
+            <defs>
+              <marker id="setaMaoUnica" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+                <path d="M0,0 L10,5 L0,10 z" class="seta-rua"></path>
+              </marker>
+              <marker id="setaMaoDupla" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+                <path d="M0,0 L10,5 L0,10 z" class="seta-rua-mao-dupla"></path>
+              </marker>
+            </defs>
+            <g id="camadaRuas"></g>
+            <g id="camadaRotulosRuas"></g>
+            <g id="camadaRotas"></g>
+            <g id="camadaCruzamentos"></g>
+            <g id="camadaOcorrencias"></g>
+            <g id="camadaOndasClique"></g>
+            <g id="camadaViaturas"></g>
+          </svg>
+        </div>
+
+        <div class="rodape-mapa">
+          <span class="dica-mapa">Clique em qualquer cruzamento para registrar uma ocorrência</span>
+          <div class="legenda-mapa" aria-label="Legenda de cores do mapa">
+            <span class="item-legenda"><span class="amostra-legenda amostra-patrulha"></span>Patrulha</span>
+            <span class="item-legenda"><span class="amostra-legenda amostra-despacho"></span>Despacho / Fila</span>
+            <span class="item-legenda"><span class="amostra-legenda amostra-no-local"></span>No local</span>
+            <span class="item-legenda"><span class="amostra-legenda amostra-mao-dupla"></span>Mão dupla</span>
+          </div>
+        </div>
+      </section>
+
+      <aside class="painel-lateral" aria-label="Central de operações e configuração">
+        <div class="abas-painel" role="tablist" aria-label="Seções do painel lateral">
+          <button type="button" id="botaoAlternarVisualizacao" class="aba-painel ativa" role="tab" aria-selected="true">
+            <span>Operação</span>
+            <span class="contador-aba" id="contadorAtivasAba" hidden>0</span>
+          </button>
+          <button type="button" id="botaoAlternarControle" class="aba-painel" role="tab" aria-selected="false">
+            <span>Configurações</span>
+          </button>
+        </div>
+
+        <div class="grupo-painel ativo" data-grupo="visualizacao" role="tabpanel">
+          <div class="corpo-grupo">
+            <div class="secao-painel secao-frota">
+              <div class="cabecalho-secao">
+                <h2>Frota</h2>
+                <span class="resumo-secao" id="resumoFrota">5 unidades</span>
+              </div>
+              <div id="listaFrota" class="lista-frota"></div>
+            </div>
+
+            <div class="secao-painel secao-registro">
+              <div class="cabecalho-secao">
+                <h2>Registro de ocorrências</h2>
+                <button type="button" id="botaoLimparRegistro" class="botao-texto-sutil" title="Limpar histórico finalizado">Limpar</button>
+              </div>
+              <div class="lista-registro" id="listaRegistro"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grupo-painel" data-grupo="controle" role="tabpanel">
+          <div class="corpo-grupo corpo-configuracao">
+            <div class="secao-painel">
+              <div class="cabecalho-secao">
+                <h2>Regras e exibição</h2>
+              </div>
+
+              <div class="linha-switch">
+                <div class="texto-switch">
+                  <label for="alternadorOcorrenciasAutomaticas">Ocorrências automáticas</label>
+                  <span>Gera chamados contínuos em cruzamentos livres</span>
+                </div>
+                <input type="checkbox" class="switch-controle" id="alternadorOcorrenciasAutomaticas">
+              </div>
+
+              <div class="subcontrole-automatico" id="blocoCadenciaAutomatica" hidden>
+                <div class="rotulo-com-valor">
+                  <span class="rotulo-subcontrole">Frequência</span>
+                  <span class="valor-deslizante" id="rotuloCadenciaAtual">~4,5s</span>
+                </div>
+                <div class="seletor-segmentado seletor-segmentado-largo" id="seletorFrequenciaAutomatica" role="group" aria-label="Frequência de ocorrências automáticas">
+                  <button type="button" class="opcao-segmentada" data-intervalo="8" data-rotulo="~8s" aria-pressed="false">Baixa</button>
+                  <button type="button" class="opcao-segmentada ativa" data-intervalo="4.5" data-rotulo="~4,5s" aria-pressed="true">Média</button>
+                  <button type="button" class="opcao-segmentada" data-intervalo="2.2" data-rotulo="~2,2s" aria-pressed="false">Alta</button>
+                  <button type="button" class="opcao-segmentada" data-intervalo="1" data-rotulo="~1s" aria-pressed="false">Estresse</button>
+                </div>
+              </div>
+
+              <div class="linha-switch linha-switch-secundaria">
+                <div class="texto-switch">
+                  <label for="alternadorRemanejamentoDinamico">Remanejamento dinâmico</label>
+                  <span>Transfere chamados a caminho se uma viatura mais próxima ficar livre</span>
+                </div>
+                <input type="checkbox" class="switch-controle" id="alternadorRemanejamentoDinamico" checked>
+              </div>
+
+              <div class="linha-switch linha-switch-secundaria">
+                <div class="texto-switch">
+                  <label for="alternadorAceleracaoDespacho">Acelerar em despacho</label>
+                  <span>Aumenta a velocidade (1,5×) a caminho da ocorrência</span>
+                </div>
+                <input type="checkbox" class="switch-controle" id="alternadorAceleracaoDespacho" checked>
+              </div>
+
+              <div class="campo-deslizante campo-deslizante-dividido">
+                <div class="rotulo-com-valor">
+                  <label for="campoTempoAtendimento">Permanência na ocorrência</label>
+                  <span class="valor-deslizante" id="rotuloTempoAtendimento">4s</span>
+                </div>
+                <input type="range" id="campoTempoAtendimento" min="1" max="15" step="1" value="4">
+              </div>
+
+              <div class="linha-switch linha-switch-secundaria">
+                <div class="texto-switch">
+                  <label for="alternadorDistancias">Distâncias nas ruas</label>
+                  <span>Exibe o comprimento em metros em cada trecho</span>
+                </div>
+                <input type="checkbox" class="switch-controle" id="alternadorDistancias" checked>
+              </div>
+            </div>
+
+            <div class="secao-painel">
+              <div class="cabecalho-secao">
+                <h2>Frota</h2>
+                <span class="resumo-secao" id="resumoFrotaConfig">5 ativas</span>
+              </div>
+
+              <div class="controle-stepper-linha">
+                <span class="rotulo-controle">Viaturas</span>
+                <div class="stepper-numerico">
+                  <button type="button" id="botaoDiminuirViaturas" class="botao-stepper" aria-label="Diminuir quantidade de viaturas">−</button>
+                  <output id="valorViaturasSelecionado" class="valor-stepper" for="campoQuantidadeViaturas">5</output>
+                  <button type="button" id="botaoAumentarViaturas" class="botao-stepper" aria-label="Aumentar quantidade de viaturas">+</button>
+                </div>
+              </div>
+
+              <input type="range" id="campoQuantidadeViaturas" min="2" max="15" value="5" aria-label="Quantidade de viaturas">
+
+              <div class="acoes-duplas">
+                <button type="button" class="botao-primario" id="botaoAtualizarFrota" disabled>Aplicar frota</button>
+                <button type="button" id="botaoReiniciarViaturas" class="botao-secundario">Reposicionar</button>
+              </div>
+            </div>
+
+            <div class="secao-painel">
+              <div class="cabecalho-secao">
+                <h2>Malha viária</h2>
+                <span class="resumo-secao">Cenários rápidos</span>
+              </div>
+
+              <div class="grade-presets" role="group" aria-label="Cenários pré-configurados de malha">
+                <button type="button" class="botao-preset" data-preset-cruzamentos="12" data-preset-ruas="20" data-preset-mao-unica="45">
+                  <strong>Compacta</strong>
+                  <span>12 nós</span>
+                </button>
+                <button type="button" class="botao-preset ativo" data-preset-cruzamentos="18" data-preset-ruas="30" data-preset-mao-unica="55">
+                  <strong>Padrão</strong>
+                  <span>18 nós</span>
+                </button>
+                <button type="button" class="botao-preset" data-preset-cruzamentos="30" data-preset-ruas="62" data-preset-mao-unica="65">
+                  <strong>Densa</strong>
+                  <span>30 nós</span>
+                </button>
+              </div>
+
+              <div class="campo-deslizante">
+                <div class="rotulo-com-valor">
+                  <label for="campoQuantidadeCruzamentos">Cruzamentos</label>
+                  <span class="valor-deslizante" id="rotuloQuantidadeCruzamentos">18</span>
+                </div>
+                <input type="range" id="campoQuantidadeCruzamentos" min="6" max="40" value="18">
+              </div>
+
+              <div class="campo-deslizante">
+                <div class="rotulo-com-valor">
+                  <label for="campoQuantidadeRuas">Ruas mínimas</label>
+                  <span class="valor-deslizante" id="rotuloQuantidadeRuas">30</span>
+                </div>
+                <input type="range" id="campoQuantidadeRuas" min="17" max="120" value="30">
+              </div>
+
+              <div class="campo-deslizante">
+                <div class="rotulo-com-valor">
+                  <label for="campoProporcaoMaoUnica">Proporção de mão única</label>
+                  <span class="valor-deslizante" id="rotuloProporcaoMaoUnica">55%</span>
+                </div>
+                <input type="range" id="campoProporcaoMaoUnica" min="0" max="100" value="55">
+              </div>
+
+              <div class="acoes-secao">
+                <button type="button" class="botao-primario" id="botaoGerarNovoMapa">Gerar nova malha</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <div id="sobreposicaoAjuda" class="modal-sobreposicao" hidden>
+      <div class="modal-caixa" role="dialog" aria-modal="true" aria-labelledby="tituloModalAjuda">
+        <div class="modal-cabecalho">
+          <div class="modal-titulo-bloco">
+            <span id="tituloModalAjuda">Documentação</span>
+            <div class="seletor-segmentado seletor-modo-ajuda" id="seletorModoAjuda" role="tablist" aria-label="Nível da documentação">
+              <button type="button" class="opcao-segmentada ativa" data-modo-ajuda="simples" role="tab" aria-selected="true">Guia simples</button>
+              <button type="button" class="opcao-segmentada" data-modo-ajuda="tecnico" role="tab" aria-selected="false">Detalhes técnicos</button>
+            </div>
+          </div>
+          <button type="button" id="botaoFecharAjuda" class="modal-fechar" aria-label="Fechar">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+              <path d="M4 4l8 8M12 4l-8 8"></path>
+            </svg>
+          </button>
+        </div>
+
+        <div class="modal-barra-busca">
+          <div class="campo-busca-ajuda-wrap">
+            <svg class="icone-busca-ajuda" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="7" cy="7" r="4.8"></circle>
+              <line x1="10.6" y1="10.6" x2="14" y2="14"></line>
+            </svg>
+            <input
+              type="search"
+              id="campoBuscaAjuda"
+              class="campo-busca-ajuda"
+              placeholder="Buscar neste guia..."
+              autocomplete="off"
+              aria-label="Buscar na documentação"
+            >
+            <span class="atalho-busca-ajuda" aria-hidden="true">/</span>
+            <button type="button" id="botaoLimparBuscaAjuda" class="botao-limpar-busca" aria-label="Limpar busca" hidden>
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+                <path d="M4.5 4.5l7 7M11.5 4.5l-7 7"></path>
+              </svg>
+            </button>
+          </div>
+          <span class="resumo-busca-ajuda" id="resumoBuscaAjuda" hidden></span>
+        </div>
+
+        <div class="modal-layout">
+          <nav class="modal-sumario" aria-label="Sumário da documentação">
+            <span class="modal-sumario-titulo">Tópicos</span>
+            <a href="#ajuda-simples-mapa" class="link-sumario ativo" data-modo="simples">Mapa e cores</a>
+            <a href="#ajuda-simples-rota" class="link-sumario" data-modo="simples">Escolha da rota</a>
+            <a href="#ajuda-simples-mao-unica" class="link-sumario" data-modo="simples">Acesso sem bloqueio</a>
+            <a href="#ajuda-simples-fila" class="link-sumario" data-modo="simples">Fila e remanejamento</a>
+
+            <a href="#ajuda-tecnico-grafo" class="link-sumario" data-modo="tecnico" hidden>Geração do grafo</a>
+            <a href="#ajuda-tecnico-scc" class="link-sumario" data-modo="tecnico" hidden>Conectividade (SCC)</a>
+            <a href="#ajuda-tecnico-despacho" class="link-sumario" data-modo="tecnico" hidden>Despacho e cinemática</a>
+            <a href="#ajuda-tecnico-arquitetura" class="link-sumario" data-modo="tecnico" hidden>Arquitetura</a>
+          </nav>
+
+          <div class="modal-corpo" id="conteudoModalAjuda">
+            <div class="modal-busca-vazia" id="estadoVazioBuscaAjuda" hidden>
+              <p>Nenhum tópico encontrado neste modo.</p>
+              <button type="button" id="botaoResetarBuscaVazia" class="botao-secundario botao-reset-busca">Limpar busca</button>
+            </div>
+
+            <section class="modal-secao" id="ajuda-simples-mapa" data-modo="simples" data-palavras-chave="cores legenda bolinhas setas viaturas ruas mao dupla">
+              <h3>Mapa e cores</h3>
+              <p>O mapa representa uma malha urbana simplificada: cada círculo numerado é um cruzamento, cada linha com seta é um trecho viário com comprimento em metros, e os marcadores numerados em movimento são as viaturas em ronda.</p>
+              <p>Ao clicar em qualquer ponto do mapa, uma ocorrência é registrada no cruzamento mais próximo e a central escolhe qual unidade disponível enviar.</p>
+              <div class="modal-legenda">
+                <div class="modal-legenda-linha">
+                  <span class="legenda-rotulo"><span class="modal-legenda-ponto ponto-patrulha"></span><b>Azul</b></span>
+                  <span class="legenda-descricao">Viatura em ronda, disponível para receber chamados.</span>
+                </div>
+                <div class="modal-legenda-linha">
+                  <span class="legenda-rotulo"><span class="modal-legenda-ponto ponto-despacho"></span><b>Vermelho</b></span>
+                  <span class="legenda-descricao">Ocorrência aberta ou unidade a caminho (a linha tracejada mostra o trajeto calculado).</span>
+                </div>
+                <div class="modal-legenda-linha">
+                  <span class="legenda-rotulo"><span class="modal-legenda-ponto ponto-no-local"></span><b>Âmbar</b></span>
+                  <span class="legenda-descricao">Viatura parada no cruzamento durante o atendimento.</span>
+                </div>
+                <div class="modal-legenda-linha">
+                  <span class="legenda-rotulo"><span class="modal-legenda-ponto ponto-mao-dupla"></span><b>Verde-água</b></span>
+                  <span class="legenda-descricao">Via de mão dupla com duas faixas paralelas. Vias cinzas representam mão única.</span>
+                </div>
+              </div>
+              <p class="modal-espaco-topo">Passar o mouse sobre uma viatura ou sobre um cartão na barra lateral destaca a unidade e sua rota no mapa, suavizando o restante.</p>
+            </section>
+
+            <section class="modal-secao" id="ajuda-simples-rota" data-modo="simples" data-palavras-chave="gps caminho distancia linha reta desvio barreira rede">
+              <h3>Escolha da rota</h3>
+              <p>Em qualquer rede de deslocamento (seja logística, mobilidade ou despacho), proximidade em linha reta raramente equivale ao menor percurso viável. Barreiras físicas, vias expressas divididas, viadutos e sentidos obrigatórios fazem dois pontos visualmente vizinhos exigirem trajetos bem diferentes.</p>
+              <p>Como este simulador modela a cidade como uma rede de caminhos direcionados, o despacho respeita o sentido de cada trecho e inclui o percurso que a unidade ainda precisa concluir na via atual antes de alcançar o próximo cruzamento. Entre todas as unidades livres, segue a que apresenta o menor trajeto acumulado pela rede.</p>
+              <div class="modal-exemplo">
+                <b>Ideia central:</b> uma unidade mais distante no plano visual, mas já alinhada a um corredor direto até o destino, pode chegar antes de outra aparentemente próxima porém separada por desvios ou acessos indiretos.
+              </div>
+            </section>
+
+            <section class="modal-secao" id="ajuda-simples-mao-unica" data-modo="simples" data-palavras-chave="ponte gargalo acesso retorno isolado rede mao unica">
+              <h3>Acesso sem bloqueio</h3>
+              <p>Em uma malha com vias de sentido único, qualquer ligação que seja o único acesso a uma região (como uma ponte ou um corredor isolado) não pode operar em apenas uma direção, pois impediria o retorno de quem entra naquele setor.</p>
+              <p>Mesmo ajustando a proporção de mão única para 100% nas Configurações, o simulador detecta esses gargalos estruturais e mantém duplo sentido onde for indispensável para que qualquer ponto da rede alcance todos os demais.</p>
+            </section>
+
+            <section class="modal-secao" id="ajuda-simples-fila" data-modo="simples" data-palavras-chave="fila espera ocupadas remanejamento troca transferencia">
+              <h3>Fila e remanejamento</h3>
+              <p>Quando todas as unidades estão ocupadas, novas ocorrências entram em fila por ordem de chegada. Atendimentos já iniciados no local não são interrompidos.</p>
+              <p>Se uma unidade distante assumir um chamado da fila e, durante o trajeto, outra unidade encerrar um atendimento muito mais próxima daquele destino, o <b>remanejamento dinâmico</b> transfere o despacho para a unidade mais perto. A troca aparece no mapa com a economia de distância (como <code>VTR-01 → VTR-04 · −320 m</code>) e fica registrada com o selo <code>⇄</code> no cartão da ocorrência.</p>
+            </section>
+
+            <section class="modal-secao" id="ajuda-tecnico-grafo" data-modo="tecnico" data-palavras-chave="poisson bridson kruskal mst union find pesos arestas geracao sqrt raiz fracao formula" hidden>
+              <h3>Geração procedural do grafo</h3>
+              <p>O pipeline em <code>geradorDeMalhaViaria.js</code> produz um grafo direcionado ponderado <math><mi>G</mi><mo>=</mo><mo>(</mo><mi>V</mi><mo>,</mo><mi>E</mi><mo>)</mo></math> (em que <math><mi>V</mi></math> representa os cruzamentos e <math><mi>E</mi></math> os trechos viários direcionados) em quatro fases:</p>
+              <ol class="modal-lista-ordenada">
+                <li>
+                  <b>Amostragem Poisson-disc de Bridson (<code>amostradorPoisson.js</code>):</b> grade auxiliar com célula de lado <math><mfrac><msub><mi>r</mi><mtext>min</mtext></msub><msqrt><mn>2</mn></msqrt></mfrac></math>, <math><mi>k</mi><mo>=</mo><mn>26</mn></math> candidatos por ponto ativo e raio mínimo inicial (para área útil <math><mi>W</mi><mo>×</mo><mi>H</mi></math> e <math><mi>V</mi></math> cruzamentos):
+                  <div class="modal-formula modal-formula-compacta">
+                    <math display="block">
+                      <msub><mi>r</mi><mn>0</mn></msub>
+                      <mo>=</mo>
+                      <mn>0,82</mn>
+                      <msqrt>
+                        <mfrac>
+                          <mrow><mi>W</mi><mo>⋅</mo><mi>H</mi></mrow>
+                          <mi>V</mi>
+                        </mfrac>
+                      </msqrt>
+                    </math>
+                  </div>
+                  Se gerar menos que <math><mi>V</mi></math> pontos, reduz o raio por <math><mi>r</mi><mo>←</mo><mn>0,82</mn><mspace width="0.16em"></mspace><mi>r</mi></math> em até 7 tentativas antes de completar os restantes aleatoriamente.
+                </li>
+                <li>
+                  <b>Árvore Geradora Mínima (<code>conectividadeGrafo.js</code>):</b> ordena os <math><mfrac><mrow><mi>V</mi><mo>(</mo><mi>V</mi><mo>−</mo><mn>1</mn><mo>)</mo></mrow><mn>2</mn></mfrac></math> pares por distância euclidiana e constrói a MST via Kruskal com <code>ConjuntoDisjunto</code> (path halving), garantindo conectividade base com <math><mi>V</mi><mo>−</mo><mn>1</mn></math> vias.
+                </li>
+                <li>
+                  <b>Adensamento controlado:</b> acrescenta as ligações excedentes mais curtas até atingir o teto de vias abaixo (sendo <math><msub><mi>E</mi><mtext>min</mtext></msub></math> o mínimo de ruas configurado), introduzindo ciclos e caminhos alternativos sem sobrepor cruzamentos:
+                  <div class="modal-formula modal-formula-compacta">
+                    <math display="block">
+                      <msub><mi>E</mi><mtext>alvo</mtext></msub>
+                      <mo>=</mo>
+                      <mo>max</mo>
+                      <mrow>
+                        <mo>(</mo>
+                        <mi>V</mi><mo>−</mo><mn>1</mn><mo>,</mo>
+                        <mspace width="0.28em"></mspace>
+                        <mo>min</mo>
+                        <mrow>
+                          <mo>(</mo>
+                          <msub><mi>E</mi><mtext>min</mtext></msub><mo>,</mo>
+                          <mspace width="0.22em"></mspace>
+                          <mfrac><mrow><mi>V</mi><mo>(</mo><mi>V</mi><mo>−</mo><mn>1</mn><mo>)</mo></mrow><mn>2</mn></mfrac>
+                          <mo>)</mo>
+                        </mrow>
+                        <mo>)</mo>
+                      </mrow>
+                    </math>
+                  </div>
+                </li>
+                <li>
+                  <b>Ponderação simétrica:</b> cada via física recebe um comprimento único em metros a partir da distância euclidiana <math><msub><mi>d</mi><mi>E</mi></msub></math> e de um fator aleatório <math><mi>u</mi><mo>∼</mo><mi>&#x1D4B0;</mi><mo>(</mo><mn>0,85</mn><mo>,</mo><mspace width="0.18em"></mspace><mn>1,40</mn><mo>)</mo></math>. Vias de mão dupla originam duas arestas direcionadas opostas com o mesmo peso <math><mi>ℓ</mi><mo>(</mo><mi>e</mi><mo>)</mo></math>:
+                  <div class="modal-formula modal-formula-compacta">
+                    <math display="block">
+                      <mi>ℓ</mi><mo>(</mo><mi>e</mi><mo>)</mo>
+                      <mo>=</mo>
+                      <mo>max</mo>
+                      <mo>(</mo>
+                        <mn>10</mn><mo>,</mo>
+                        <mspace width="0.25em"></mspace>
+                        <mtext>round</mtext>
+                        <mo>(</mo><msub><mi>d</mi><mi>E</mi></msub><mo>⋅</mo><mi>u</mi><mo>)</mo>
+                      <mo>)</mo>
+                    </math>
+                  </div>
+                </li>
+              </ol>
+            </section>
+
+            <section class="modal-secao" id="ajuda-tecnico-scc" data-modo="tecnico" data-palavras-chave="tarjan pontes low disc scc fortemente conexo robbins orientacao" hidden>
+              <h3>Conectividade forte direcionada (Tarjan)</h3>
+              <p>Orientar arestas estocasticamente em um grafo conexo não preserva alcance mútuo. O reparo em <code>conectividadeGrafo.js</code> ocorre em duas etapas:</p>
+              <ul class="modal-lista">
+                <li><b>Invariante de pontes (Tarjan, 1974):</b> uma DFS sobre o grafo não direcionado calcula <math><mtext>disc</mtext><mo>(</mo><mi>u</mi><mo>)</mo></math> e <math><mtext>low</mtext><mo>(</mo><mi>v</mi><mo>)</mo></math>. Toda aresta com <math><mtext>low</mtext><mo>(</mo><mi>v</mi><mo>)</mo><mo>&gt;</mo><mtext>disc</mtext><mo>(</mo><mi>u</mi><mo>)</mo></math> é ponte e recebe sentido duplo fixo antes do sorteio de orientação.</li>
+                <li><b>Fecho fortemente conexo (Tarjan, 1972):</b> após orientar as não-pontes conforme <code>proporcaoMaoUnica</code>, o algoritmo de SCC decompõe o digrafo em <math><mi>O</mi><mo>(</mo><mi>V</mi><mo>+</mo><mi>E</mi><mo>)</mo></math>. Enquanto o total de componentes for maior que <math><mn>1</mn></math>, promove-se para mão dupla uma aresta unidirecional entre componentes distintos com <math><mtext>scc</mtext><mo>(</mo><mi>u</mi><mo>)</mo><mo>≠</mo><mtext>scc</mtext><mo>(</mo><mi>v</mi><mo>)</mo></math>.</li>
+              </ul>
+              <div class="modal-exemplo">
+                <b>Trade-off:</b> em vez de derivar uma orientação de Robbins a partir de uma única árvore DFS (que tende a concentrar fluxo em poucos nós-ralo), o sorteio independente + reparo mínimo por SCC produz fluxo distribuído preservando a proporção configurada.
+              </div>
+            </section>
+
+            <section class="modal-secao" id="ajuda-tecnico-despacho" data-modo="tecnico" data-palavras-chave="dijkstra all pairs subestrutura otima histerese remanejamento cinematica faixa custo formula" hidden>
+              <h3>Despacho, histerese de remanejamento e cinemática</h3>
+              <p>Ao gerar a malha, <code>buscadorMenorCaminho.js</code> pré-computa Dijkstra a partir de cada nó (total <math><mi>O</mi><mo>(</mo><msup><mi>V</mi><mn>3</mn></msup><mo>)</mo></math>; para <math><mi>V</mi><mo>≤</mo><mn>40</mn></math>, executa em menos de 2 ms). Em tempo real, cada despacho avalia apenas as <math><mi>F</mi></math> unidades livres em <math><mi>O</mi><mo>(</mo><mi>F</mi><mo>)</mo></math>:</p>
+              <div class="modal-formula">
+                <math display="block">
+                  <mtext>custo</mtext><mo>(</mo><mi>v</mi><mo>,</mo><mspace width="0.14em"></mspace><mi>t</mi><mo>)</mo>
+                  <mo>=</mo>
+                  <mo>(</mo><mi>ℓ</mi><mo>(</mo><msub><mi>e</mi><mi>v</mi></msub><mo>)</mo><mo>−</mo><msub><mi>p</mi><mi>v</mi></msub><mo>)</mo>
+                  <mo>+</mo>
+                  <mi>d</mi><mo>(</mo><mtext>dest</mtext><mo>(</mo><msub><mi>e</mi><mi>v</mi></msub><mo>)</mo><mo>,</mo><mspace width="0.16em"></mspace><mi>t</mi><mo>)</mo>
+                </math>
+                <p class="modal-formula-legenda">
+                  Onde <math><mi>ℓ</mi><mo>(</mo><msub><mi>e</mi><mi>v</mi></msub><mo>)</mo></math> é o comprimento do trecho atual, <math><msub><mi>p</mi><mi>v</mi></msub></math> é a distância já percorrida pela unidade <math><mi>v</mi></math> e <math><mi>d</mi><mo>(</mo><mtext>dest</mtext><mo>(</mo><msub><mi>e</mi><mi>v</mi></msub><mo>)</mo><mo>,</mo><mspace width="0.14em"></mspace><mi>t</mi><mo>)</mo></math> é o menor caminho direcionado até o cruzamento <math><mi>t</mi></math>.
+                </p>
+              </div>
+              <ul class="modal-lista">
+                <li><b>Subestrutura ótima no remanejamento (<code>centralDeDespacho.js</code>):</b> disparado apenas em eventos discretos (liberação de viatura ou ativação do controle), avalia os pares <math><mo>(</mo><msub><mi>v</mi><mtext>livre</mtext></msub><mo>,</mo><mspace width="0.14em"></mspace><msub><mi>o</mi><mtext>atribuída</mtext></msub><mo>)</mo></math> e transfere o despacho de maior ganho enquanto <math><msub><mi>c</mi><mtext>atual</mtext></msub><mo>−</mo><msub><mi>c</mi><mtext>cand</mtext></msub><mo>&gt;</mo><mn>15</mn><mspace width="0.18em"></mspace><mtext>m</mtext></math> (histerese contra trocas marginais), com teto de <math><mn>2</mn><mspace width="0.12em"></mspace><mo>|</mo><mi>F</mi><mo>|</mo></math> iterações em cascata.</li>
+                <li><b>Consistência incremental das métricas (<code>coletorDeMetricas.js</code>):</b> no evento <code>ocorrenciaRemanejada</code>, soma-se <math><mi>Δ</mi><mi>d</mi><mo>=</mo><msub><mi>d</mi><mtext>nova</mtext></msub><mo>−</mo><msub><mi>d</mi><mtext>orig</mtext></msub></math> à distância acumulada sem incrementar o contador de despachos, mantendo a média exata.</li>
+                <li><b>Passo cinemático contínuo (<code>viatura.js</code>):</b> limita <math><mi>Δ</mi><mi>t</mi><mo>≤</mo><mn>0,1</mn><mspace width="0.16em"></mspace><mtext>s</mtext></math> para estabilidade ao trocar de aba e consome múltiplas arestas curtas no mesmo quadro enquanto o resíduo exceder <math><msup><mn>10</mn><mrow><mo>−</mo><mn>6</mn></mrow></msup></math>. Em vias duplas, <code>geometriaDeFaixa.js</code> aplica o deslocamento perpendicular <math><mover><mi>n</mi><mo>→</mo></mover><mo>=</mo><mo>(</mo><mo>−</mo><msub><mi>u</mi><mi>y</mi></msub><mo>,</mo><mspace width="0.14em"></mspace><msub><mi>u</mi><mi>x</mi></msub><mo>)</mo><mo>⋅</mo><mn>4,5</mn><mspace width="0.16em"></mspace><mtext>px</mtext></math> de forma unificada entre mapa, viaturas e traçado da rota.</li>
+              </ul>
+            </section>
+
+            <section class="modal-secao" id="ajuda-tecnico-arquitetura" data-modo="tecnico" data-palavras-chave="solid dominio interface barramento eventos dip ocp lsp complexidade" hidden>
+              <h3>Arquitetura SOLID e complexidade</h3>
+              <p>A base isola <code>src/js/dominio/</code> (regras puras sem dependência de <code>window</code> ou <code>document</code>) de <code>src/js/interface/</code> (renderizadores SVG/DOM e controladores). Estratégias (<code>EstrategiaDespachoMenorDistancia</code>, <code>EstrategiaRondaAleatoria</code>) são injetadas em <code>src/js/principal.js</code> e a comunicação domínio → interface passa integralmente pelo <code>BarramentoDeEventos</code>, eliminando acoplamento circular.</p>
+              <div class="modal-tabela-algoritmos">
+                <div class="modal-algoritmo-linha">
+                  <b>Poisson-disc · <math><mi>O</mi><mo>(</mo><mi>V</mi><mo>)</mo></math></b>
+                  <span><code>amostradorPoisson.js</code>: checagem local em janela <math><mn>5</mn><mo>×</mo><mn>5</mn></math> da grade espacial.</span>
+                </div>
+                <div class="modal-algoritmo-linha">
+                  <b>Kruskal · <math><mi>O</mi><mo>(</mo><mi>E</mi><mspace width="0.14em"></mspace><mo>log</mo><mspace width="0.1em"></mspace><mi>E</mi><mo>)</mo></math></b>
+                  <span><code>conectividadeGrafo.js</code>: ordenação de pares + Union-Find com path halving.</span>
+                </div>
+                <div class="modal-algoritmo-linha">
+                  <b>Pontes / SCC · <math><mi>O</mi><mo>(</mo><mi>V</mi><mo>+</mo><mi>E</mi><mo>)</mo></math></b>
+                  <span><code>conectividadeGrafo.js</code>: DFS de Tarjan para pontes e reparo iterativo de componentes.</span>
+                </div>
+                <div class="modal-algoritmo-linha">
+                  <b>Dijkstra · <math><mi>O</mi><mo>(</mo><msup><mi>V</mi><mn>3</mn></msup><mo>)</mo><mspace width="0.16em"></mspace><mo>/</mo><mspace width="0.16em"></mspace><mi>O</mi><mo>(</mo><mi>F</mi><mo>)</mo></math></b>
+                  <span><code>buscadorMenorCaminho.js</code>: pré-cálculo na geração e seleção linear na frota livre por despacho.</span>
+                </div>
+              </div>
+              <p class="modal-tabela-legenda">
+                Notação: <math><mi>V</mi></math> = quantidade de cruzamentos (vértices), <math><mi>E</mi></math> = quantidade de trechos viários (arestas) e <math><mi>F</mi></math> = quantidade de viaturas na frota.
+              </p>
+            </section>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="src/js/principal.js"></script>
+</body>
+</html>

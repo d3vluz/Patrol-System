@@ -1,0 +1,292 @@
+/**
+ * Patrol-System/src/css/base.css
+ * ---------------------------------------------------------------------------
+ * Reset global, layout raiz da aplicação, foco acessível, barra de rolagem
+ * discreta e estilos base de controles de formulário e botões.
+ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  background-color: var(--cor-fundo);
+  color: var(--cor-texto);
+  font-family: var(--fonte-interface);
+  font-size: 13px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+.aplicacao {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--cor-fundo);
+}
+
+.conteudo-principal {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+}
+
+:focus-visible {
+  outline: 2px solid var(--cor-foco);
+  outline-offset: 2px;
+}
+
+button,
+select,
+input {
+  font-family: inherit;
+}
+
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: var(--raio-controle);
+  border: 1px solid var(--cor-borda-controle);
+  background-color: var(--cor-superficie-elevada);
+  color: var(--cor-texto);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background-color 140ms var(--curva-saida),
+    border-color 140ms var(--curva-saida),
+    color 140ms var(--curva-saida),
+    transform 120ms var(--curva-saida);
+}
+
+button:active {
+  transform: scale(0.97);
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.botao-primario,
+button.primario {
+  background-color: var(--cor-acao-primaria-fundo);
+  border-color: var(--cor-acao-primaria-fundo);
+  color: var(--cor-acao-primaria-texto);
+  font-weight: 600;
+}
+
+.botao-primario:disabled {
+  background-color: var(--cor-superficie-elevada);
+  border-color: var(--cor-linha-estrutural);
+  color: var(--cor-texto-meta);
+  opacity: 1;
+}
+
+.botao-secundario {
+  width: 100%;
+  background-color: var(--cor-superficie-elevada);
+  border-color: var(--cor-borda-controle);
+  color: var(--cor-texto);
+}
+
+.botao-primario {
+  width: 100%;
+}
+
+.botao-texto-sutil {
+  height: auto;
+  padding: 4px 8px;
+  border: 1px solid transparent;
+  background-color: transparent;
+  color: var(--cor-texto-secundario);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+select,
+input[type="number"] {
+  height: 34px;
+  padding: 0 10px;
+  border-radius: var(--raio-controle);
+  border: 1px solid var(--cor-borda-controle);
+  background-color: var(--cor-fundo);
+  color: var(--cor-texto);
+  font-size: 13px;
+  width: 100%;
+  transition:
+    border-color 140ms var(--curva-saida),
+    background-color 140ms var(--curva-saida);
+}
+
+input[type="number"] {
+  font-family: var(--fonte-dados);
+  font-variant-numeric: tabular-nums;
+}
+
+select {
+  cursor: pointer;
+}
+
+select:disabled {
+  color: var(--cor-texto-meta);
+  background-color: var(--cor-superficie);
+  border-color: var(--cor-linha-estrutural);
+  cursor: not-allowed;
+}
+
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  border-radius: 999px;
+  background-color: var(--cor-borda-controle);
+  cursor: pointer;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background-color: var(--cor-texto);
+  border: 2px solid var(--cor-superficie);
+  cursor: pointer;
+  transition: transform 120ms var(--curva-saida);
+}
+
+input[type="range"]::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background-color: var(--cor-texto);
+  border: 2px solid var(--cor-superficie);
+  cursor: pointer;
+  transition: transform 120ms var(--curva-saida);
+}
+
+input[type="range"]:active::-webkit-slider-thumb {
+  transform: scale(1.12);
+}
+
+.switch-controle {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  width: 34px;
+  height: 20px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  border: 1px solid var(--cor-borda-controle);
+  background-color: var(--cor-superficie-elevada);
+  cursor: pointer;
+  transition:
+    background-color 160ms var(--curva-saida),
+    border-color 160ms var(--curva-saida);
+}
+
+.switch-controle::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background-color: var(--cor-texto-secundario);
+  transition:
+    transform 160ms var(--curva-saida),
+    background-color 160ms var(--curva-saida);
+}
+
+.switch-controle:checked {
+  background-color: var(--cor-concluida-sutil);
+  border-color: var(--cor-concluida);
+}
+
+.switch-controle:checked::after {
+  transform: translateX(14px);
+  background-color: var(--cor-concluida);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  button:not(:disabled):hover {
+    background-color: var(--cor-superficie-ativa);
+    border-color: var(--cor-borda-controle-hover);
+  }
+
+  .botao-primario:not(:disabled):hover,
+  button.primario:not(:disabled):hover {
+    background-color: var(--cor-acao-primaria-hover);
+    border-color: var(--cor-acao-primaria-hover);
+    color: var(--cor-acao-primaria-texto);
+  }
+
+  .botao-texto-sutil:hover {
+    background-color: var(--cor-superficie-elevada);
+    border-color: var(--cor-linha-estrutural);
+    color: var(--cor-texto);
+  }
+
+  select:not(:disabled):hover,
+  input[type="number"]:hover {
+    border-color: var(--cor-borda-controle-hover);
+  }
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: var(--cor-borda-controle);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-track {
+  background-color: transparent;
+}
+
+@media (max-width: 960px) {
+  body {
+    overflow: auto;
+  }
+
+  .aplicacao {
+    height: auto;
+    min-height: 100vh;
+  }
+
+  .conteudo-principal {
+    flex-direction: column;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

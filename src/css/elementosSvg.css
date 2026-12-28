@@ -1,0 +1,418 @@
+/**
+ * Patrol-System/src/css/elementosSvg.css
+ * ---------------------------------------------------------------------------
+ * Estilos dos elementos vetoriais dentro do SVG da malha viária: ruas de mão
+ * única e mão dupla, cruzamentos numerados, chips de distância, rotas
+ * Dijkstra animadas, viaturas com etiquetas fixas, ocorrências e destaque.
+ */
+
+.rua {
+  stroke: var(--cor-rua);
+  stroke-width: 2.75;
+  fill: none;
+}
+
+.rua-mao-dupla {
+  stroke: var(--cor-mao-dupla);
+  stroke-width: 2.4;
+  opacity: 0.9;
+}
+
+.seta-rua {
+  fill: var(--cor-rua-seta);
+}
+
+.seta-rua-mao-dupla {
+  fill: var(--cor-mao-dupla);
+}
+
+.grupo-cruzamento {
+  transition: opacity 150ms var(--curva-saida);
+}
+
+.circulo-cruzamento {
+  fill: var(--cor-cruzamento-fundo);
+  stroke: var(--cor-cruzamento-borda);
+  stroke-width: 1.5;
+  transition:
+    stroke 150ms var(--curva-saida),
+    stroke-width 150ms var(--curva-saida),
+    fill 150ms var(--curva-saida);
+}
+
+.rotulo-cruzamento {
+  font-family: var(--fonte-dados);
+  font-variant-numeric: tabular-nums;
+  font-size: 7.5px;
+  font-weight: 600;
+  fill: #a1a1aa;
+  pointer-events: none;
+  user-select: none;
+}
+
+.grupo-cruzamento.destacado .circulo-cruzamento {
+  stroke: var(--cor-destaque);
+  stroke-width: 2.25;
+  fill: #27272d;
+}
+
+.grupo-cruzamento.destacado .rotulo-cruzamento {
+  fill: var(--cor-texto);
+}
+
+.rotulo-rua {
+  pointer-events: none;
+  user-select: none;
+}
+
+.rotulo-rua-fundo {
+  fill: #0d0d10;
+  fill-opacity: 0.92;
+  stroke: var(--cor-linha-estrutural);
+  stroke-width: 0.75;
+}
+
+.rotulo-rua-mao-dupla .rotulo-rua-fundo {
+  stroke: rgba(47, 125, 115, 0.55);
+}
+
+.rotulo-rua-texto {
+  font-family: var(--fonte-dados);
+  font-variant-numeric: tabular-nums;
+  font-size: 7.5px;
+  fill: #9b9ba6;
+}
+
+.rotulo-rua-mao-dupla .rotulo-rua-texto {
+  fill: var(--cor-mao-dupla-texto);
+}
+
+.linha-rota {
+  fill: none;
+  stroke: var(--cor-em-despacho);
+  stroke-width: 2.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 8 6;
+  opacity: 0.85;
+  animation: fluxoRota var(--duracao-rota) linear infinite;
+  pointer-events: none;
+  transition:
+    opacity 150ms var(--curva-saida),
+    stroke-width 150ms var(--curva-saida);
+}
+
+@keyframes fluxoRota {
+  from {
+    stroke-dashoffset: 28;
+  }
+
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.grupo-viatura {
+  cursor: pointer;
+  transition: opacity 150ms var(--curva-saida);
+}
+
+.grupo-viatura path.corpo-viatura {
+  fill: var(--cor-patrulha);
+}
+
+.grupo-viatura.em-despacho path.corpo-viatura {
+  fill: var(--cor-em-despacho);
+}
+
+.grupo-viatura.no-local path.corpo-viatura {
+  fill: var(--cor-no-local);
+}
+
+.grupo-viatura.em-despacho .seta-viatura {
+  animation: piscarViatura var(--duracao-piscar) ease-in-out infinite;
+}
+
+@keyframes piscarViatura {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.4;
+  }
+}
+
+.halo-viatura {
+  fill: none;
+  stroke-width: 1.8;
+  opacity: 0;
+}
+
+.grupo-viatura.em-despacho .halo-viatura {
+  stroke: var(--cor-em-despacho);
+  animation: pulsarHalo var(--duracao-halo) ease-out infinite;
+}
+
+@keyframes pulsarHalo {
+  0% {
+    r: 9;
+    opacity: 0.55;
+  }
+
+  100% {
+    r: 19;
+    opacity: 0;
+  }
+}
+
+.etiqueta-viatura {
+  pointer-events: none;
+  user-select: none;
+}
+
+.etiqueta-viatura-fundo {
+  fill: #111114;
+  stroke: var(--cor-patrulha);
+  stroke-width: 1;
+}
+
+.etiqueta-viatura-texto {
+  font-family: var(--fonte-dados);
+  font-variant-numeric: tabular-nums;
+  font-size: 7px;
+  font-weight: 700;
+  fill: var(--cor-patrulha-texto);
+}
+
+.grupo-viatura.em-despacho .etiqueta-viatura-fundo {
+  stroke: var(--cor-em-despacho);
+}
+
+.grupo-viatura.em-despacho .etiqueta-viatura-texto {
+  fill: var(--cor-em-despacho-texto);
+}
+
+.grupo-viatura.no-local .etiqueta-viatura-fundo {
+  stroke: var(--cor-no-local);
+}
+
+.grupo-viatura.no-local .etiqueta-viatura-texto {
+  fill: var(--cor-no-local-texto);
+}
+
+.marcador-ocorrencia {
+  cursor: pointer;
+  transition: opacity 150ms var(--curva-saida);
+}
+
+.anel-ocorrencia {
+  fill: none;
+  stroke-width: 1.8;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.anel-ocorrencia.pulso-ativo {
+  stroke: var(--cor-em-despacho);
+  animation: pulsarOcorrencia var(--duracao-pulso-ocorrencia) ease-out infinite;
+}
+
+.anel-ocorrencia.pulso-fila {
+  stroke: var(--cor-em-despacho);
+  animation: pulsarOcorrencia var(--duracao-pulso-fila) ease-out infinite;
+}
+
+@keyframes pulsarOcorrencia {
+  0% {
+    r: 6;
+    opacity: 0.85;
+    stroke-width: 2.5;
+  }
+
+  100% {
+    r: 24;
+    opacity: 0;
+    stroke-width: 0.5;
+  }
+}
+
+.nucleo-ocorrencia {
+  fill: var(--cor-em-despacho);
+}
+
+.flash-ocorrencia {
+  animation: flashOcorrencia 0.42s var(--curva-saida);
+}
+
+@keyframes flashOcorrencia {
+  0% {
+    r: 5;
+  }
+
+  35% {
+    r: 11;
+    fill-opacity: 0.5;
+  }
+
+  100% {
+    r: 5;
+  }
+}
+
+svg#mapaSvg.com-destaque .grupo-viatura:not(.destacado) {
+  opacity: 0.24;
+}
+
+svg#mapaSvg.com-destaque .linha-rota:not(.destacado) {
+  opacity: 0.14;
+}
+
+svg#mapaSvg.com-destaque .marcador-ocorrencia:not(.destacado) {
+  opacity: 0.28;
+}
+
+.grupo-viatura.destacado {
+  opacity: 1;
+}
+
+.grupo-viatura.destacado .etiqueta-viatura-fundo {
+  stroke: var(--cor-destaque);
+  stroke-width: 1.5;
+}
+
+.grupo-viatura.destacado .etiqueta-viatura-texto {
+  fill: var(--cor-texto);
+}
+
+.linha-rota.destacado {
+  opacity: 1;
+  stroke-width: 4;
+}
+
+.marcador-ocorrencia.destacado .nucleo-ocorrencia {
+  stroke: var(--cor-destaque);
+  stroke-width: 2;
+}
+
+.onda-clique {
+  fill: none;
+  stroke: var(--cor-texto-secundario);
+  stroke-width: 1.4;
+  opacity: 0.75;
+  animation: expandirOnda 0.55s var(--curva-saida) forwards;
+  pointer-events: none;
+}
+
+@keyframes expandirOnda {
+  to {
+    r: 22;
+    opacity: 0;
+  }
+}
+
+.onda-remanejamento-nova {
+  fill: none;
+  stroke: var(--cor-texto);
+  stroke-width: 2.2;
+  opacity: 0.95;
+  animation: expandirRemanejamentoNova 0.65s var(--curva-saida) forwards;
+  pointer-events: none;
+}
+
+@keyframes expandirRemanejamentoNova {
+  0% {
+    r: 7;
+    opacity: 0.95;
+    stroke-width: 2.4;
+  }
+
+  100% {
+    r: 28;
+    opacity: 0;
+    stroke-width: 0.6;
+  }
+}
+
+.onda-remanejamento-liberada {
+  fill: none;
+  stroke: var(--cor-patrulha);
+  stroke-width: 1.6;
+  stroke-dasharray: 4 3;
+  opacity: 0.85;
+  animation: expandirRemanejamentoLiberada 0.6s var(--curva-saida) forwards;
+  pointer-events: none;
+}
+
+@keyframes expandirRemanejamentoLiberada {
+  0% {
+    r: 6;
+    opacity: 0.85;
+  }
+
+  100% {
+    r: 22;
+    opacity: 0;
+  }
+}
+
+.linha-rota.remanejada {
+  stroke: var(--cor-texto);
+  stroke-width: 4;
+  opacity: 1;
+}
+
+.aviso-remanejamento {
+  pointer-events: none;
+  user-select: none;
+}
+
+.aviso-remanejamento-conteudo {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: exibirAvisoRemanejamento 2.35s var(--curva-saida) forwards;
+}
+
+@keyframes exibirAvisoRemanejamento {
+  0% {
+    opacity: 0;
+    transform: translateY(5px) scale(0.95);
+  }
+
+  12% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  80% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+}
+
+.aviso-remanejamento-fundo {
+  fill: #18181b;
+  stroke: #52525b;
+  stroke-width: 1;
+}
+
+.aviso-remanejamento-texto {
+  font-family: var(--fonte-dados);
+  font-variant-numeric: tabular-nums;
+  font-size: 8.5px;
+  font-weight: 600;
+  fill: var(--cor-texto);
+}
+
+body.simulacao-pausada .grupo-viatura.em-despacho .seta-viatura,
+body.simulacao-pausada .grupo-viatura.em-despacho .halo-viatura,
+body.simulacao-pausada .anel-ocorrencia,
+body.simulacao-pausada .linha-rota {
+  animation-play-state: paused;
+}

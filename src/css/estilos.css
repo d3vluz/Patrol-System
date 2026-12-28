@@ -1,0 +1,14 @@
+/**
+ * Patrol-System/src/css/estilos.css
+ * ---------------------------------------------------------------------------
+ * Ponto de entrada das folhas de estilo. Carrega os módulos CSS na ordem
+ * correta de cascata (tokens → base → layout → componentes → SVG → modal).
+ */
+
+@import url("./variaveis.css");
+@import url("./base.css");
+@import url("./cabecalho.css");
+@import url("./mapa.css");
+@import url("./painelLateral.css");
+@import url("./elementosSvg.css");
+@import url("./modal.css");

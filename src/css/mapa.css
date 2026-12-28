@@ -1,0 +1,205 @@
+/**
+ * Patrol-System/src/css/mapa.css
+ * ---------------------------------------------------------------------------
+ * Área principal de trabalho: faixa acoplada de telemetria em tempo real,
+ * palco cartográfico com grade discreta para o SVG e rodapé com legenda.
+ */
+
+.area-mapa {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--cor-fundo);
+}
+
+.barra-metricas {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  background-color: var(--cor-superficie);
+  border-bottom: 1px solid var(--cor-linha-estrutural);
+  flex-shrink: 0;
+}
+
+.item-metrica {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 16px;
+  border-right: 1px solid var(--cor-linha-sutil);
+}
+
+.item-metrica:last-child {
+  border-right: none;
+}
+
+.rotulo-metrica {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--cor-texto-secundario);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.valor-metrica {
+  font-family: var(--fonte-dados);
+  font-variant-numeric: tabular-nums;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--cor-texto);
+  white-space: nowrap;
+}
+
+.item-metrica.em-alerta .rotulo-metrica,
+.item-metrica.em-alerta .valor-metrica {
+  color: var(--cor-em-despacho);
+}
+
+.palco-mapa {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px 24px;
+  background-color: var(--cor-fundo);
+  background-image: radial-gradient(circle, #1f1f24 1px, transparent 1px);
+  background-size: 28px 28px;
+  overflow: hidden;
+}
+
+svg#mapaSvg {
+  width: min(100%, 74vh, 680px);
+  max-height: 100%;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  cursor: crosshair;
+  display: block;
+}
+
+.rodape-mapa {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 9px 16px;
+  background-color: var(--cor-superficie);
+  border-top: 1px solid var(--cor-linha-estrutural);
+  flex-shrink: 0;
+}
+
+.dica-mapa {
+  font-size: 12px;
+  color: var(--cor-texto-meta);
+}
+
+.legenda-mapa {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.item-legenda {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  color: var(--cor-texto-secundario);
+  white-space: nowrap;
+}
+
+.amostra-legenda {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.amostra-patrulha {
+  background-color: var(--cor-patrulha);
+}
+
+.amostra-despacho {
+  background-color: var(--cor-em-despacho);
+}
+
+.amostra-no-local {
+  background-color: var(--cor-no-local);
+}
+
+.amostra-mao-dupla {
+  width: 12px;
+  height: 3px;
+  border-radius: 2px;
+  background-color: var(--cor-mao-dupla);
+}
+
+@media (max-width: 1180px) {
+  .barra-metricas {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .item-metrica {
+    border-bottom: 1px solid var(--cor-linha-sutil);
+  }
+
+  .item-metrica:nth-child(3n) {
+    border-right: none;
+  }
+
+  .item-metrica:nth-last-child(-n + 3) {
+    border-bottom: none;
+  }
+}
+
+@media (max-width: 960px) {
+  .palco-mapa {
+    min-height: 440px;
+    padding: 12px;
+  }
+
+  svg#mapaSvg {
+    width: min(100%, 520px);
+  }
+
+  .rodape-mapa {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+}
+
+@media (max-width: 640px) {
+  .barra-metricas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .item-metrica {
+    padding: 8px 12px;
+    border-right: 1px solid var(--cor-linha-sutil);
+    border-bottom: 1px solid var(--cor-linha-sutil);
+  }
+
+  .item-metrica:nth-child(3n) {
+    border-right: 1px solid var(--cor-linha-sutil);
+  }
+
+  .item-metrica:nth-child(2n) {
+    border-right: none;
+  }
+
+  .item-metrica:nth-last-child(-n + 2) {
+    border-bottom: none;
+  }
+
+  .valor-metrica {
+    font-size: 16px;
+  }
+
+  .palco-mapa {
+    min-height: 340px;
+  }
+}

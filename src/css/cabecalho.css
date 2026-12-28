@@ -1,0 +1,222 @@
+/**
+ * Patrol-System/src/css/cabecalho.css
+ * ---------------------------------------------------------------------------
+ * Barra superior de comando (52px): marca do produto, controles de transporte
+ * (pausa, velocidade segmentada, registro rápido e relógio tabular) e ações
+ * utilitárias.
+ */
+
+.cabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 52px;
+  padding: 8px 16px;
+  background-color: var(--cor-superficie);
+  border-bottom: 1px solid var(--cor-linha-estrutural);
+  flex-shrink: 0;
+}
+
+.marca {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.marca-simbolo {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--raio-controle);
+  background-color: var(--cor-superficie-elevada);
+  border: 1px solid var(--cor-linha-estrutural);
+  color: var(--cor-texto);
+  flex-shrink: 0;
+}
+
+.marca-simbolo svg {
+  width: 16px;
+  height: 16px;
+}
+
+.marca-texto {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.marca h1 {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--cor-texto);
+  white-space: nowrap;
+}
+
+.barra-transporte {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.botao-transporte {
+  height: 32px;
+  padding: 0 11px;
+  font-size: 12px;
+}
+
+.botao-transporte svg {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+}
+
+.botao-transporte .icone-retomar {
+  display: none;
+}
+
+body.simulacao-pausada .botao-transporte .icone-pausa {
+  display: none;
+}
+
+body.simulacao-pausada .botao-transporte .icone-retomar {
+  display: block;
+}
+
+.seletor-segmentado {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  height: 32px;
+  border-radius: var(--raio-controle);
+  background-color: var(--cor-fundo);
+  border: 1px solid var(--cor-linha-estrutural);
+}
+
+.opcao-segmentada {
+  height: 26px;
+  padding: 0 9px;
+  border: none;
+  border-radius: var(--raio-selo);
+  background-color: transparent;
+  color: var(--cor-texto-secundario);
+  font-family: var(--fonte-dados);
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px;
+  font-weight: 500;
+}
+
+.opcao-segmentada.ativa {
+  background-color: var(--cor-superficie-ativa);
+  color: var(--cor-texto);
+}
+
+.divisor-cabecalho {
+  width: 1px;
+  height: 20px;
+  background-color: var(--cor-linha-estrutural);
+  margin: 0 2px;
+}
+
+.relogio-simulacao {
+  font-family: var(--fonte-dados);
+  font-variant-numeric: tabular-nums;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--cor-texto);
+  min-width: 68px;
+  text-align: right;
+}
+
+.acoes-cabecalho {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.botao-icone {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: var(--raio-controle);
+  border: 1px solid transparent;
+  background-color: transparent;
+  color: var(--cor-texto-secundario);
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color 140ms var(--curva-saida),
+    border-color 140ms var(--curva-saida),
+    color 140ms var(--curva-saida),
+    transform 120ms var(--curva-saida);
+}
+
+.botao-icone svg {
+  width: 16px;
+  height: 16px;
+}
+
+.botao-icone.ativo {
+  background-color: var(--cor-superficie-elevada);
+  border-color: var(--cor-linha-estrutural);
+  color: var(--cor-texto);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .opcao-segmentada:not(.ativa):hover {
+    background-color: var(--cor-superficie);
+    color: var(--cor-texto);
+  }
+
+  .botao-icone:hover {
+    background-color: var(--cor-superficie-elevada);
+    border-color: var(--cor-linha-estrutural);
+    color: var(--cor-texto);
+  }
+}
+
+@media (max-width: 1080px) {
+  .cabecalho {
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
+
+  .barra-transporte {
+    order: 3;
+    width: 100%;
+    justify-content: space-between;
+    padding-top: 6px;
+    border-top: 1px solid var(--cor-linha-sutil);
+  }
+
+  .divisor-cabecalho {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .cabecalho {
+    padding: 8px 12px;
+  }
+
+  .marca h1 {
+    font-size: 13px;
+  }
+
+  .barra-transporte {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .relogio-simulacao {
+    margin-left: auto;
+  }
+}
